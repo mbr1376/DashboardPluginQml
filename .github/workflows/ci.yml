@@ -16,40 +16,56 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Use a stable Python version for aqtinstall
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Install Qt
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.10.1'
           host: linux
           target: desktop
-          arch: gcc_64
+          arch: linux_gcc_64
           cache: true
 
+      # Configure project
       - name: Configure
-        run: >-
-          cmake -S . -B build
-          -DCMAKE_BUILD_TYPE=Release
-          -DBUILD_EXAMPLES=ON
-          -DBUILD_TESTING=ON
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_EXAMPLES=ON \
+            -DBUILD_TESTING=ON
 
+      # Build project
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --parallel 2
 
+      # Run tests
       - name: Run tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: ctest --test-dir build --output-on-failure
 
+      # Install package
       - name: Install package
-        run: cmake --install build --prefix "$RUNNER_TEMP/dashboard-install"
+        run: |
+          cmake --install build \
+            --prefix "$RUNNER_TEMP/dashboard-install"
 
+      # Configure installed-package consumer
       - name: Configure installed-package consumer
-        run: >-
-          cmake -S tests/consumer -B build-consumer
-          -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/dashboard-install"
+        run: |
+          cmake -S tests/consumer -B build-consumer \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/dashboard-install"
 
+      # Build installed-package consumer
       - name: Build installed-package consumer
-        run: cmake --build build-consumer --parallel
+        run: cmake --build build-consumer --parallel 2
 
+      # Run installed-package consumer
       - name: Run installed-package consumer
         run: ./build-consumer/dashboard_consumer
