@@ -1,53 +1,46 @@
 # Qt DynamicDashboard
 
+[![CI](https://github.com/mbr1376/DashboardPluginQml/actions/workflows/ci.yml/badge.svg)](https://github.com/mbr1376/DashboardPluginQml/actions/workflows/ci.yml)
+
+**Current project version: 1.0.0**
+
 **A reusable, data-driven dashboard library for Qt Quick and QML.**
 
-Qt DynamicDashboard is a Qt Quick library that provides reusable dashboard views, widgets, charts, data tables, and configurable layouts for Qt applications.
+Qt DynamicDashboard is a reusable Qt Quick library that provides dashboard UI components, data-driven views, charts, tables, and customizable layouts for Qt applications.
 
-The project combines C++17 and QML. Its QML module can be imported with `import Dashboard`, while its C++ classes provide data models, data loading, reporting, and application-side integration.
+The project combines **C++17** and **QML** and is built with **CMake**. It is designed to be integrated into other Qt Quick applications rather than being limited to a single standalone dashboard application.
 
 ## Features
 
-- **Reusable dashboard UI** — Embed `DashboardView` in an existing Qt Quick application.
-- **QML module** — Import dashboard components using `import Dashboard`.
-- **Dynamic data** — Display data supplied by a C++ model or directly through QML.
-- **JSON support** — Load JSON arrays and objects containing `data` or `rows` arrays.
-- **CSV support** — Load CSV data with a header row and quoted fields.
-- **Local file loading** — Load local JSON and CSV files.
-- **REST API support** — Retrieve JSON data from HTTP or HTTPS endpoints, with optional Bearer authentication.
-- **Charts and tables** — Use line, bar, area, scatter, pie, donut, and table widgets.
-- **Editable layouts** — Configure and restore dashboard widget layouts.
-- **Reporting** — Analyze fields, apply filters, group records, and calculate aggregations.
-- **Customizable appearance** — Use the shared theme definitions and QML components as a starting point for customization.
-- **Example applications** — Explore basic integration, JSON loading, and REST API usage.
+- **Reusable QML module** — import the library using `import Dashboard`.
+- **Dashboard components** — reusable dashboard views, widgets, cards, tables, and UI components.
+- **Dynamic data handling** — work with application data and supported data sources.
+- **JSON and CSV support** — load structured data into the dashboard.
+- **REST API integration** — retrieve JSON data from HTTP endpoints.
+- **C++ integration** — use C++ data models and application-side logic.
+- **Charts and visualization** — display data through reusable chart components.
+- **Customizable themes** — centralize dashboard appearance and colors.
+- **Editable layouts** — customize dashboard widget arrangements.
+- **Example applications** — explore different integration and data-loading scenarios.
 
 ## Requirements
 
-| Component | Requirement |
+| Dependency | Requirement |
 |---|---|
+| Qt library | 6.8 or newer |
+| Qt examples | 6.10 or newer |
 | CMake | 3.21 or newer |
-| C++ | C++17 |
-| Qt for the library | Qt 6.8 or newer |
-| Qt for all three examples | Qt 6.10 or newer |
+| C++ standard | C++17 |
+| Qt modules | Core, Qml, Quick, QuickControls2, QuickDialogs2, Network, Sql |
 
-Required Qt modules:
+The project has been built and tested with Qt 6.10.1 on Linux (GCC 64-bit). The three example applications currently require Qt 6.10 or newer.
 
-- Core
-- Qml
-- Quick
-- QuickControls2
-- QuickDialogs2
-- Network
-- Sql
-
-The project has been tested with **Qt 6.10.1 on Linux (GCC 64-bit)**.
-
-**Note:** The root project accepts Qt 6.8, but `examples/BasicApp` explicitly requests Qt 6.10. To build the complete project with all examples, use Qt 6.10 or newer. To configure the library without the examples, set `BUILD_EXAMPLES=OFF`.
+Other operating systems and Qt configurations should be tested before being advertised as officially supported.
 
 ## Project Structure
 
 ```text
-DashboardPluginQml/
+Qt-DynamicDashboard/
 ├── CMakeLists.txt
 ├── LICENSE
 ├── README.md
@@ -64,19 +57,16 @@ DashboardPluginQml/
 │   │   ├── database_config.h
 │   │   └── user_model.h
 │   ├── chartmodels/
-│   │   ├── linechartitem.h
-│   │   └── donutchartitem.h
 │   ├── report/
-│   │   └── report_engine.h
 │   └── *.cpp
 │
 ├── qml/
 │   ├── qmldir
 │   ├── Theme.qml
-│   ├── DashboardView.qml
 │   ├── DashboardBuilder.qml
-│   ├── DashboardWidget.qml
 │   ├── DashboardChart.qml
+│   ├── DashboardView.qml
+│   ├── DashboardWidget.qml
 │   ├── components/
 │   └── pages/
 │
@@ -86,15 +76,15 @@ DashboardPluginQml/
 │   └── RestApiApp/
 │
 └── tests/
-    ├── CMakeLists.txt
-    └── tst_dynamicdashboard.qml
 ```
 
-## Build from Source
+## Build the Project
 
-### 1. Configure the Qt installation
+### 1. Configure Qt
 
-Set `CMAKE_PREFIX_PATH` to your Qt installation directory.
+Make sure Qt 6.8 or newer and the required Qt modules are installed.
+
+If CMake cannot locate your Qt installation, set `CMAKE_PREFIX_PATH` to the Qt installation directory.
 
 For example, on Linux:
 
@@ -120,92 +110,49 @@ cmake -S . -B build \
 cmake --build build --parallel
 ```
 
-To configure without the example applications:
+The project builds the library and, when `BUILD_EXAMPLES` is enabled, its example applications.
 
-```bash
-cmake -S . -B build \
-  -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH" \
-  -DBUILD_EXAMPLES=OFF
-```
+## Run the Examples
 
-Then build:
-
-```bash
-cmake --build build --parallel
-```
-
-## Example Applications
-
-The repository contains three example applications.
+The repository includes three example applications. Building all examples requires Qt 6.10 or newer.
 
 ### BasicApp
 
-Path: `examples/BasicApp`
+`examples/BasicApp`
 
-Demonstrates:
-
-- Embedding `DashboardView` in a Qt Quick application.
-- Supplying data through the C++ `DashboardDataModel`.
-- Registering a custom theme.
-- Saving and restoring dashboard layouts using `QSettings`.
-
-Build:
-
-```bash
-cmake --build build --target DashboardExample
-```
-
-Run on Linux:
-
-```bash
-./build/examples/BasicApp/bin/DashboardExample
-```
+Demonstrates a basic Qt Quick application using the dashboard library.
 
 ### JsonApp
 
-Path: `examples/JsonApp`
+`examples/JsonApp`
 
-Demonstrates loading JSON data into the dashboard through the QML `loadJson()` function.
-
-Build:
-
-```bash
-cmake --build build --target DashboardJsonExample
-```
-
-Run on Linux:
-
-```bash
-./build/examples/JsonApp/bin/DashboardJsonExample
-```
+Demonstrates loading and displaying JSON data.
 
 ### RestApiApp
 
-Path: `examples/RestApiApp`
+`examples/RestApiApp`
 
-Demonstrates retrieving JSON data from an HTTP or HTTPS endpoint. The example includes an optional Bearer token field.
+Demonstrates retrieving data from a REST API.
 
-Build:
+Build and run the example targets from the root build directory:
 
 ```bash
+cmake --build build --target DashboardExample
+cmake --build build --target DashboardJsonExample
 cmake --build build --target DashboardRestApiExample
 ```
 
-Run on Linux:
+Run the generated executables from their build output directories, or launch the corresponding targets through Qt Creator.
 
-```bash
-./build/examples/RestApiApp/bin/DashboardRestApiExample
-```
+## Use the Dashboard in a QML Application
 
-## Using the Dashboard in QML
-
-The QML module URI is:
+The library exposes the QML module URI:
 
 ```qml
 import Dashboard
 ```
 
-A basic application can embed the dashboard as follows:
+A basic usage example:
 
 ```qml
 import QtQuick
@@ -222,242 +169,76 @@ Window {
 }
 ```
 
-`DashboardView` provides sample data when no external model or data has been supplied.
+This example demonstrates embedding the dashboard view inside a host application's Qt Quick window.
 
-### DashboardView API
+For data loading, layout management, and application integration, refer to the example applications and the library's QML and C++ source files.
 
-The main QML component exposes the following properties:
+## Install and Integrate
 
-| Property | Description |
-|---|---|
-| `dataModel` | Optional Qt item model used as the data source |
-| `dashboardLayout` | Dashboard widget layout |
-| `loading` | Indicates whether a data request is in progress |
-| `dataRows` | Current dashboard data rows |
+The project provides CMake installation and package configuration support.
 
-Available functions:
+Configure the installation prefix:
 
-| Function | Description |
-|---|---|
-| `setData(rows)` | Set dashboard data directly |
-| `setDataModel(model)` | Set a Qt item model as the source |
-| `loadJson(json)` | Load JSON data |
-| `loadCsv(csv)` | Load CSV data |
-| `loadFile(url)` | Load a local JSON or CSV file |
-| `loadRest(url, bearerToken)` | Retrieve JSON data from an HTTP or HTTPS endpoint |
-| `setLayout(layout)` | Apply a dashboard layout |
-
-Available signals include:
-
-- `layoutChanged(layout)`
-- `saveLayoutRequested(layout)`
-- `dataLoadFailed(message)`
-- `reportGenerated(report)`
-- `reportExportRequested(fileName, csv)`
-
-## Data Sources
-
-### JSON
-
-JSON input can be either an array of objects:
-
-```json
-[
-    { "category": "Online", "sales": 240 },
-    { "category": "Retail", "sales": 185 }
-]
+```bash
+cmake -S . -B build \
+  -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH" \
+  -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 ```
 
-Or an object containing a `data` or `rows` array:
+Build and install:
 
-```json
-{
-    "data": [
-        { "category": "Online", "sales": 240 },
-        { "category": "Retail", "sales": 185 }
-    ]
-}
+```bash
+cmake --build build --parallel
+cmake --install build
 ```
 
-Each row must be a JSON object.
+The exported CMake target is:
 
-### CSV
-
-CSV input must contain a header row followed by at least one data row.
-
-```csv
-category,sales,orders
-Online,240,120
-Retail,185,94
-Wholesale,310,61
+```cmake
+Dashboard::DashboardPlugin
 ```
 
-Quoted fields are supported.
-
-### REST API
-
-The dashboard can retrieve JSON data from HTTP and HTTPS endpoints. The response must contain a JSON array or an object with a `data` or `rows` array.
-
-Example:
-
-```qml
-DashboardView {
-    id: dashboard
-
-    Component.onCompleted: {
-        dashboard.loadRest(
-            "https://example.com/api/data",
-            ""
-        )
-    }
-
-    onDataLoadFailed: function(message) {
-        console.log("Data loading failed:", message)
-    }
-}
-```
-
-The second argument is an optional Bearer token.
-
-### C++ Data Model
-
-The library provides `DashboardDataModel`, a C++ `QAbstractListModel` implementation.
-
-Header:
-
-```cpp
-#include <dashboard/dashboard_data_model.h>
-```
-
-Example:
-
-```cpp
-DashboardDataModel dashboardModel;
-
-dashboardModel.setRows({
-    QVariantMap{
-        {"category", "Online"},
-        {"sales", 240}
-    },
-    QVariantMap{
-        {"category", "Retail"},
-        {"sales", 185}
-    }
-});
-```
-
-The model provides these operations:
-
-- `setRows(rows)`
-- `appendRow(row)`
-- `updateRow(row, values)`
-- `removeRow(row)`
-- `clear()`
-- `rowAt(row)`
-
-It also exposes `count` and `rows` properties.
-
-To provide the model to QML:
-
-```cpp
-engine.rootContext()->setContextProperty(
-    "dashboardModel",
-    &dashboardModel
-);
-```
-
-Then:
-
-```qml
-DashboardView {
-    dataModel: dashboardModel
-}
-```
-
-For a complete working example, see `examples/BasicApp`.
-
-## Reporting and Analysis
-
-The project includes a C++ `ReportEngine` QML type used by the reporting interface.
-
-Its capabilities include:
-
-- Detecting text, numeric, date, and Boolean fields.
-- Applying filters to records.
-- Grouping records by a selected field.
-- Calculating sum, average, count, minimum, and maximum aggregations.
-- Generating report data.
-
-The reporting interface is implemented in:
-
-```text
-qml/pages/ReportsPage.qml
-```
-
-The corresponding C++ implementation is in:
-
-```text
-src/report/report_engine.h
-src/report/report_engine.cpp
-```
-
-## Customization
-
-The QML source files can be adapted to match the visual design and requirements of a host application.
-
-Useful locations:
-
-| Path | Purpose |
-|---|---|
-| `qml/Theme.qml` | Shared theme definitions |
-| `qml/components/` | Reusable interface components |
-| `qml/pages/` | Dashboard pages |
-| `qml/DashboardView.qml` | Main embeddable dashboard component |
-| `qml/DashboardBuilder.qml` | Dashboard layout and widget management |
-| `qml/DashboardWidget.qml` | Individual dashboard widget |
-| `qml/DashboardChart.qml` | Chart presentation |
-
-The `BasicApp` example also contains `MyTheme.qml`, demonstrating how an application can provide a custom theme.
-
-## Packaging Status
-
-The current source tree contains an initial CMake package configuration, but the installation and exported-target setup is not yet complete.
-
-In particular, the package configuration references `DashboardTargets.cmake`, while the current build scripts do not yet generate and install that exported target file.
-
-For this reason, the installed-package workflow using:
+A consumer application can use the package configuration and exported target:
 
 ```cmake
 find_package(Dashboard 1.0 CONFIG REQUIRED)
+
+target_link_libraries(MyApp
+    PRIVATE
+        Dashboard::DashboardPlugin
+)
 ```
 
-should not yet be considered a supported integration method.
+The consumer must also be able to locate the installed QML module. The exact QML import path depends on the installation layout and the configured `CMAKE_INSTALL_LIBDIR`.
 
-For now, build and use the library through the repository's CMake project and example applications.
+## Customization
 
-## Testing
+The QML source tree contains the dashboard's reusable UI components, pages, and theme definitions.
 
-The repository contains a QML test file at:
+Important locations include:
 
-```text
-tests/tst_dynamicdashboard.qml
-```
+- `qml/Theme.qml` — shared theme definitions.
+- `qml/components/` — reusable interface components.
+- `qml/pages/` — dashboard pages.
+- `qml/DashboardBuilder.qml` — dashboard building and layout functionality.
+- `qml/DashboardChart.qml` — chart presentation.
+- `qml/DashboardWidget.qml` — dashboard widget component.
 
-It covers data loading, CSV and JSON parsing, model updates, dashboard layouts, analytics, and report generation.
-
-The test CMake configuration currently needs to be completed before this test suite can be built and run through the root project.
+You can use these files as a starting point when adapting the dashboard to your application's design and requirements.
 
 ## Contributing
 
-Contributions, bug reports, and suggestions are welcome.
+Contributions, bug reports, and suggestions are welcome. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
-When submitting changes:
+Before submitting a contribution:
 
-1. Describe the problem or proposed improvement.
-2. Keep changes focused and consistent with the project architecture.
-3. Build the project with the supported Qt version.
-4. Test the affected example applications.
-5. Include a clear description with your pull request.
+1. Check existing issues and discussions.
+2. Describe the problem or proposed improvement.
+3. Keep changes focused and consistent with the project's architecture.
+4. Build the project and test affected examples.
+5. Submit a pull request with a clear description of the changes.
+
+Please read `CONTRIBUTING.md` before contributing, once the contribution guidelines are available in the repository.
 
 ## License
 
@@ -465,9 +246,13 @@ Qt DynamicDashboard is distributed under the **MIT License**.
 
 See the [LICENSE](LICENSE) file for details.
 
-## Project Information
+## Project
 
-- **Project:** Qt DynamicDashboard
-- **Repository:** https://github.com/mbr1376/DashboardPluginQml
-- **License:** MIT
-- **Maintainer:** mbr
+**Repository:**
+https://github.com/mbr1376/DashboardPluginQml
+
+**Project name:** Qt DynamicDashboard
+
+**License:** MIT
+
+**Maintainer:** mbr

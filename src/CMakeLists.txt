@@ -181,3 +181,57 @@ target_compile_definitions(DashboardPlugin
     PRIVATE
         DASHBOARDPLUGIN_LIBRARY
 )
+
+
+# --------------------------------------------------
+# Installation and exported CMake target
+# --------------------------------------------------
+
+qt_query_qml_module(DashboardPlugin
+    PLUGIN_TARGET DASHBOARD_QML_PLUGIN_TARGET
+    TARGET_PATH DASHBOARD_QML_TARGET_PATH
+    QMLDIR DASHBOARD_QMLDIR_FILE
+    TYPEINFO DASHBOARD_QMLTYPES_FILE
+)
+
+# Install the module into Qt's QML import tree. Fall back to the conventional
+# Qt 6 location when the Qt package does not expose its configured QML path.
+if(DEFINED QT6_INSTALL_QML AND NOT "${QT6_INSTALL_QML}" STREQUAL "")
+    set(DASHBOARD_QML_INSTALL_BASE "${QT6_INSTALL_QML}")
+else()
+    set(DASHBOARD_QML_INSTALL_BASE "${CMAKE_INSTALL_LIBDIR}/qt6/qml")
+endif()
+set(DASHBOARD_QML_INSTALL_DIR
+    "${DASHBOARD_QML_INSTALL_BASE}/${DASHBOARD_QML_TARGET_PATH}"
+)
+
+set_target_properties(DashboardPlugin PROPERTIES
+    EXPORT_NAME DashboardPlugin
+)
+
+install(TARGETS DashboardPlugin
+    EXPORT DashboardTargets
+    ARCHIVE DESTINATION "${DASHBOARD_QML_INSTALL_DIR}"
+    LIBRARY DESTINATION "${DASHBOARD_QML_INSTALL_DIR}"
+    RUNTIME DESTINATION "${DASHBOARD_QML_INSTALL_DIR}"
+    INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+if(DASHBOARD_QML_PLUGIN_TARGET AND TARGET "${DASHBOARD_QML_PLUGIN_TARGET}")
+    install(TARGETS "${DASHBOARD_QML_PLUGIN_TARGET}"
+        LIBRARY DESTINATION "${DASHBOARD_QML_INSTALL_DIR}"
+        RUNTIME DESTINATION "${DASHBOARD_QML_INSTALL_DIR}"
+    )
+endif()
+
+install(FILES
+    "${DASHBOARD_QMLDIR_FILE}"
+    "${DASHBOARD_QMLTYPES_FILE}"
+    DESTINATION "${DASHBOARD_QML_INSTALL_DIR}"
+)
+
+# DashboardDataModel is the public C++ header currently documented for use.
+install(FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/dashboard/dashboard_data_model.h"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/dashboard"
+)

@@ -28,7 +28,12 @@ if(COMMAND qt_policy)
 endif()
 
 option(BUILD_EXAMPLES "Build example applications" ON)
-option(BUILD_DOCUMENTATION "Build API documentation with QDoc" ON)
+
+# Build-tree import path must be available before examples and tests are added.
+set(DASHBOARD_QML_IMPORT_PATH
+    "${CMAKE_BINARY_DIR}/src/qml"
+    CACHE PATH "Dashboard QML import path"
+)
 
 add_subdirectory(src)
 
@@ -38,22 +43,13 @@ if(BUILD_EXAMPLES)
     add_subdirectory(examples/RestApiApp)
 endif()
 
-if(BUILD_DOCUMENTATION)
-    add_subdirectory(docs)
-endif()
+# Installed CMake package configuration.
+set(DASHBOARD_CMAKE_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/Dashboard")
 
-# QML import path for build-tree examples
-set(DASHBOARD_QML_IMPORT_PATH
-    "${CMAKE_BINARY_DIR}/src/qml"
-    CACHE PATH "Dashboard QML import path"
-)
-
-# Package configuration
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/DashboardConfig.cmake.in"
     "${CMAKE_CURRENT_BINARY_DIR}/DashboardConfig.cmake"
-    INSTALL_DESTINATION
-        "${CMAKE_INSTALL_LIBDIR}/cmake/Dashboard"
+    INSTALL_DESTINATION "${DASHBOARD_CMAKE_INSTALL_DIR}"
 )
 
 write_basic_package_version_file(
@@ -63,12 +59,19 @@ write_basic_package_version_file(
 )
 
 install(
+    EXPORT DashboardTargets
+    FILE DashboardTargets.cmake
+    NAMESPACE Dashboard::
+    DESTINATION "${DASHBOARD_CMAKE_INSTALL_DIR}"
+)
+
+install(
     FILES
         "${CMAKE_CURRENT_BINARY_DIR}/DashboardConfig.cmake"
         "${CMAKE_CURRENT_BINARY_DIR}/DashboardConfigVersion.cmake"
-    DESTINATION
-        "${CMAKE_INSTALL_LIBDIR}/cmake/Dashboard"
+    DESTINATION "${DASHBOARD_CMAKE_INSTALL_DIR}"
 )
+
 if(BUILD_TESTING)
     enable_testing()
     add_subdirectory(tests)
