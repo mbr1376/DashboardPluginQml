@@ -28,7 +28,7 @@ if(COMMAND qt_policy)
 endif()
 
 option(BUILD_EXAMPLES "Build example applications" ON)
-option(BUILD_DOCUMENTATION "Build API documentation with QDoc" OFF)
+option(BUILD_DOCUMENTATION "Build API documentation with QDoc" ON)
 
 add_subdirectory(src)
 
@@ -69,3 +69,7 @@ install(
     DESTINATION
         "${CMAKE_INSTALL_LIBDIR}/cmake/Dashboard"
 )
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
