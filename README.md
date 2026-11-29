@@ -1,19 +1,24 @@
 # Qt DynamicDashboard
 
 [![CI](https://github.com/mbr1376/DashboardPluginQml/actions/workflows/ci.yml/badge.svg)](https://github.com/mbr1376/DashboardPluginQml/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mbr1376/DashboardPluginQml)](https://github.com/mbr1376/DashboardPluginQml/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Current project version: 1.0.0**
+**Current version: 1.0.0**
 
 **A reusable, data-driven dashboard library for Qt Quick and QML.**
 
-Qt DynamicDashboard is a reusable Qt Quick library that provides dashboard UI components, data-driven views, charts, tables, and customizable layouts for Qt applications.
+Qt DynamicDashboard is an open-source Qt Quick library providing reusable dashboard components, data-driven views, charts, tables, and customizable layouts for Qt applications.
 
-The project combines **C++17** and **QML** and is built with **CMake**. It is designed to be integrated into other Qt Quick applications rather than being limited to a single standalone dashboard application.
+The project combines **C++17**, **QML**, and **CMake**. It is designed to be integrated into other Qt Quick applications rather than being limited to a standalone dashboard application.
+
+**Repository:** https://github.com/mbr1376/DashboardPluginQml  
+**Latest release:** https://github.com/mbr1376/DashboardPluginQml/releases/tag/v1.0.0
 
 ## Features
 
 - **Reusable QML module** — import the library using `import Dashboard`.
-- **Dashboard components** — reusable dashboard views, widgets, cards, tables, and UI components.
+- **Dashboard components** — reusable dashboard views, widgets, cards, tables, and interface components.
 - **Dynamic data handling** — work with application data and supported data sources.
 - **JSON and CSV support** — load structured data into the dashboard.
 - **REST API integration** — retrieve JSON data from HTTP endpoints.
@@ -31,9 +36,20 @@ The project combines **C++17** and **QML** and is built with **CMake**. It is de
 | Qt examples | 6.10 or newer |
 | CMake | 3.21 or newer |
 | C++ standard | C++17 |
-| Qt modules | Core, Qml, Quick, QuickControls2, QuickDialogs2, Network, Sql |
 
-The project has been built and tested with Qt 6.10.1 on Linux (GCC 64-bit). The three example applications currently require Qt 6.10 or newer.
+The project has been built and tested with Qt 6.10.1 on Linux (GCC 64-bit).
+
+The library uses the following Qt modules:
+
+- Core
+- Qml
+- Quick
+- QuickControls2
+- QuickDialogs2
+- Network
+- Sql
+
+The three included example applications currently require Qt 6.10 or newer.
 
 Other operating systems and Qt configurations should be tested before being advertised as officially supported.
 
@@ -44,22 +60,14 @@ Qt-DynamicDashboard/
 ├── CMakeLists.txt
 ├── LICENSE
 ├── README.md
-│
+├── CHANGELOG.md
 ├── cmake/
 │   └── DashboardConfig.cmake.in
-│
 ├── src/
 │   ├── CMakeLists.txt
 │   ├── dashboard/
-│   │   ├── dashboard_data_model.h
-│   │   ├── dashboard_data_source.h
-│   │   ├── dashboard_runtime.h
-│   │   ├── database_config.h
-│   │   └── user_model.h
 │   ├── chartmodels/
-│   ├── report/
-│   └── *.cpp
-│
+│   └── report/
 ├── qml/
 │   ├── qmldir
 │   ├── Theme.qml
@@ -69,12 +77,10 @@ Qt-DynamicDashboard/
 │   ├── DashboardWidget.qml
 │   ├── components/
 │   └── pages/
-│
 ├── examples/
 │   ├── BasicApp/
 │   ├── JsonApp/
 │   └── RestApiApp/
-│
 └── tests/
 ```
 
@@ -82,7 +88,7 @@ Qt-DynamicDashboard/
 
 ### 1. Configure Qt
 
-Make sure Qt 6.8 or newer and the required Qt modules are installed.
+Install Qt 6.8 or newer and the required Qt modules.
 
 If CMake cannot locate your Qt installation, set `CMAKE_PREFIX_PATH` to the Qt installation directory.
 
@@ -101,8 +107,11 @@ From the repository root:
 ```bash
 cmake -S . -B build \
   -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH" \
-  -DBUILD_EXAMPLES=ON
+  -DBUILD_EXAMPLES=ON \
+  -DBUILD_TESTING=ON
 ```
+
+**Note:** Building all examples requires Qt 6.10 or newer. If you only want to build the library, configure with `-DBUILD_EXAMPLES=OFF`.
 
 ### 3. Build
 
@@ -110,11 +119,9 @@ cmake -S . -B build \
 cmake --build build --parallel
 ```
 
-The project builds the library and, when `BUILD_EXAMPLES` is enabled, its example applications.
-
 ## Run the Examples
 
-The repository includes three example applications. Building all examples requires Qt 6.10 or newer.
+The repository includes three example applications.
 
 ### BasicApp
 
@@ -134,7 +141,7 @@ Demonstrates loading and displaying JSON data.
 
 Demonstrates retrieving data from a REST API.
 
-Build and run the example targets from the root build directory:
+Build the example targets from the root build directory:
 
 ```bash
 cmake --build build --target DashboardExample
@@ -144,6 +151,23 @@ cmake --build build --target DashboardRestApiExample
 
 Run the generated executables from their build output directories, or launch the corresponding targets through Qt Creator.
 
+## Run the Tests
+
+Configure the project with testing enabled:
+
+```bash
+cmake -S . -B build \
+  -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH" \
+  -DBUILD_TESTING=ON
+```
+
+Build and run the tests:
+
+```bash
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
 ## Use the Dashboard in a QML Application
 
 The library exposes the QML module URI:
@@ -152,10 +176,11 @@ The library exposes the QML module URI:
 import Dashboard
 ```
 
-A basic usage example:
+A basic embedding example:
 
 ```qml
 import QtQuick
+import QtQuick.Window
 import Dashboard
 
 Window {
@@ -198,7 +223,7 @@ The exported CMake target is:
 Dashboard::DashboardPlugin
 ```
 
-A consumer application can use the package configuration and exported target:
+A consumer application can use the installed package:
 
 ```cmake
 find_package(Dashboard 1.0 CONFIG REQUIRED)
@@ -209,11 +234,13 @@ target_link_libraries(MyApp
 )
 ```
 
-The consumer must also be able to locate the installed QML module. The exact QML import path depends on the installation layout and the configured `CMAKE_INSTALL_LIBDIR`.
+Make sure CMake can locate the installation prefix when configuring the consumer application.
+
+The consumer must also be able to locate the installed QML module. The QML import path depends on the installation layout and the configured `CMAKE_INSTALL_LIBDIR`.
 
 ## Customization
 
-The QML source tree contains the dashboard's reusable UI components, pages, and theme definitions.
+The QML source tree contains reusable UI components, pages, and theme definitions.
 
 Important locations include:
 
@@ -224,11 +251,11 @@ Important locations include:
 - `qml/DashboardChart.qml` — chart presentation.
 - `qml/DashboardWidget.qml` — dashboard widget component.
 
-You can use these files as a starting point when adapting the dashboard to your application's design and requirements.
+These files can be used as a starting point when adapting the dashboard to an application's design and requirements.
 
 ## Contributing
 
-Contributions, bug reports, and suggestions are welcome. See [CHANGELOG.md](CHANGELOG.md) for release history.
+Contributions, bug reports, and suggestions are welcome.
 
 Before submitting a contribution:
 
@@ -238,7 +265,9 @@ Before submitting a contribution:
 4. Build the project and test affected examples.
 5. Submit a pull request with a clear description of the changes.
 
-Please read `CONTRIBUTING.md` before contributing, once the contribution guidelines are available in the repository.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 
@@ -246,13 +275,10 @@ Qt DynamicDashboard is distributed under the **MIT License**.
 
 See the [LICENSE](LICENSE) file for details.
 
-## Project
+## Project Information
 
-**Repository:**
-https://github.com/mbr1376/DashboardPluginQml
-
-**Project name:** Qt DynamicDashboard
-
-**License:** MIT
-
-**Maintainer:** mbr
+- **Project:** Qt DynamicDashboard
+- **Maintainer:** mbr
+- **License:** MIT
+- **Repository:** https://github.com/mbr1376/DashboardPluginQml
+- **Release:** [v1.0.0](https://github.com/mbr1376/DashboardPluginQml/releases/tag/v1.0.0)
