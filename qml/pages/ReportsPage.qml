@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Dashboard 1.0
 
 Flickable {
     id: root
@@ -23,9 +22,9 @@ Flickable {
     property var textFields: reportEngine.textFields
     property var reportRows: reportEngine.reportRows
 
-    property string groupField: reportEngine.groupField
-    property string metricField: reportEngine.metricField
-    property string aggregation: reportEngine.aggregation
+    property alias groupField: reportEngine.groupField
+    property alias metricField: reportEngine.metricField
+    property alias aggregation: reportEngine.aggregation
 
     property string searchText: ""
     property string filterField: ""

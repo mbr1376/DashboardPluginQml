@@ -1,4 +1,9 @@
 module Dashboard
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Dialogs
+import QtQuick.Layouts
+depends QtQuick
 plugin DashboardPluginplugin
 typeinfo DashboardPlugin.qmltypes
 DashboardView 1.0 DashboardView.qml
@@ -10,6 +15,7 @@ Sidebar 1.0 components/Sidebar.qml
 TopBar 1.0 components/TopBar.qml
 StatCard 1.0 components/StatCard.qml
 DataTable 1.0 components/DataTable.qml
+SettingsDialog 1.0 components/SettingsDialog.qml
 DashboardPage 1.0 pages/DashboardPage.qml
 AnalyticsPage 1.0 pages/AnalyticsPage.qml
 ReportsPage 1.0 pages/ReportsPage.qml

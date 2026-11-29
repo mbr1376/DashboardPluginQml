@@ -2,7 +2,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Dashboard 1.0
 
 Dialog {
     id: settingsDialog

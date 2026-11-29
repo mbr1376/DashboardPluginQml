@@ -31,6 +31,9 @@ void DonutChartItem::setSlices(const QVariantList &slices)
 
 void DonutChartItem::setHoleRatio(qreal ratio)
 {
+    if (!qIsFinite(ratio))
+        ratio = 0.6;
+    ratio = qBound<qreal>(0.0, ratio, 1.0);
     if (qFuzzyCompare(m_holeRatio, ratio)) return;
     m_holeRatio = ratio;
     emit holeRatioChanged();
@@ -59,6 +62,8 @@ void DonutChartItem::paint(QPainter *painter)
         s.label = map["label"].toString();
         s.value = map["value"].toDouble();
         s.color = QColor(map["color"].toString());
+        if (!qIsFinite(s.value) || s.value <= 0)
+            continue;
         slices.append(s);
         total += s.value;
     }

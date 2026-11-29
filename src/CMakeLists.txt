@@ -112,6 +112,13 @@ target_include_directories(DashboardPlugin
 qt_add_qml_module(DashboardPlugin
     URI Dashboard
     VERSION 1.0
+    IMPORTS
+        QtQuick
+        QtQuick.Controls
+        QtQuick.Dialogs
+        QtQuick.Layouts
+    DEPENDENCIES
+        QtQuick
 
     OUTPUT_DIRECTORY
         "${DASHBOARD_QML_BUILD_DIR}"

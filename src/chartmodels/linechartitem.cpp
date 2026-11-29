@@ -53,16 +53,28 @@ void LineChartItem::paint(QPainter *painter)
 
     // Chart area with margins for labels
     QRectF chartArea(55, 10, width() - 70, height() - 50);
+    if (chartArea.width() <= 0 || chartArea.height() <= 0)
+        return;
 
-    // Find the data range
+    // Find a safe axis range, including negative and all-zero data sets.
+    qreal minVal = 0;
     qreal maxVal = 0;
     QVector<qreal> values;
+    values.reserve(m_dataPoints.size());
     for (const auto &v : m_dataPoints) {
         qreal val = v.toReal();
+        if (!qIsFinite(val))
+            val = 0;
         values.append(val);
+        minVal = qMin(minVal, val);
         maxVal = qMax(maxVal, val);
     }
-    maxVal = qCeil(maxVal / 20.0) * 20;
+
+    const qreal axisMin = qMin<qreal>(0, qFloor(minVal / 20.0) * 20.0);
+    qreal axisMax = qMax<qreal>(20, qCeil(maxVal / 20.0) * 20.0);
+    if (axisMax <= axisMin)
+        axisMax = axisMin + 20.0;
+    const qreal axisRange = axisMax - axisMin;
 
     // --- Grid Lines ---
     int gridLines = 5;
@@ -76,7 +88,7 @@ void LineChartItem::paint(QPainter *painter)
         painter->drawLine(QPointF(chartArea.left(), y),
                           QPointF(chartArea.right(), y));
 
-        int value = static_cast<int>(maxVal - (maxVal * i / gridLines));
+        const int value = qRound(axisMax - (axisRange * i / gridLines));
         painter->setPen(kTextSecondary);
         painter->drawText(QRectF(0, y - 10, 48, 20),
                           Qt::AlignRight | Qt::AlignVCenter,
@@ -85,7 +97,9 @@ void LineChartItem::paint(QPainter *painter)
 
     // --- X-axis Labels ---
     for (int i = 0; i < m_xLabels.size(); ++i) {
-        qreal x = chartArea.left() + (chartArea.width() * i / (m_xLabels.size() - 1));
+        qreal x = m_xLabels.size() == 1
+            ? chartArea.center().x()
+            : chartArea.left() + (chartArea.width() * i / (m_xLabels.size() - 1));
         painter->setPen(kTextSecondary);
         painter->drawText(QRectF(x - 20, chartArea.bottom() + 8, 40, 20),
                           Qt::AlignCenter, m_xLabels[i]);
@@ -95,8 +109,11 @@ void LineChartItem::paint(QPainter *painter)
     int n = values.size();
     QVector<QPointF> pixelPoints;
     for (int i = 0; i < n; ++i) {
-        qreal x = chartArea.left() + (chartArea.width() * i / (n - 1));
-        qreal y = chartArea.bottom() - (chartArea.height() * values[i] / maxVal);
+        qreal x = n == 1
+            ? chartArea.center().x()
+            : chartArea.left() + (chartArea.width() * i / (n - 1));
+        qreal y = chartArea.bottom()
+            - (chartArea.height() * (values[i] - axisMin) / axisRange);
         pixelPoints.append(QPointF(x, y));
     }
 

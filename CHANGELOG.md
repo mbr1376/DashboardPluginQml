@@ -21,6 +21,17 @@ This project follows a versioned release scheme. The version in the root
 - Qt Quick Test coverage and a GitHub Actions CI workflow, including an
   installed-package consumer build.
 
+### Fixed
+
+- Restore the QML Quick Test suite and fail configuration if no QML tests exist.
+- Set the build-tree QML import path reliably, including when an old CMake cache
+  contains an empty value.
+- Declare the Qt Quick QML imports used by the module and remove internal
+  self-imports.
+- Keep report configuration properties writable through the QML page API.
+- Handle UTF-8 BOM-prefixed CSV headers and degenerate line/donut chart inputs.
+- Exclude local build output, IDE settings, and temporary editor files from Git.
+
 ### Compatibility
 
 - Core library: Qt 6.8 or newer.

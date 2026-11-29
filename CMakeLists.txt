@@ -30,10 +30,14 @@ endif()
 option(BUILD_EXAMPLES "Build example applications" ON)
 
 # Build-tree import path must be available before examples and tests are added.
-set(DASHBOARD_QML_IMPORT_PATH
-    "${CMAKE_BINARY_DIR}/src/qml"
-    CACHE PATH "Dashboard QML import path"
-)
+# Keep an explicitly supplied import path, but repair an empty value left in
+# an existing CMake cache from older configurations.
+if(NOT DASHBOARD_QML_IMPORT_PATH)
+    set(DASHBOARD_QML_IMPORT_PATH
+        "${CMAKE_BINARY_DIR}/src/qml"
+        CACHE PATH "Dashboard QML import path" FORCE
+    )
+endif()
 
 add_subdirectory(src)
 

@@ -15,7 +15,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Dashboard 1.0
 
 Flickable {
     id: usersPage

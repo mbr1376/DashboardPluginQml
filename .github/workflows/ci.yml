@@ -50,3 +50,6 @@ jobs:
 
       - name: Build installed-package consumer
         run: cmake --build build-consumer --parallel
+
+      - name: Run installed-package consumer
+        run: ./build-consumer/dashboard_consumer

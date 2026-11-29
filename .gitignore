@@ -1,5 +1,5 @@
 # CMake build output
-/build/*
+/build/
 /cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
@@ -22,3 +22,7 @@ Makefile
 *.a
 *.lib
 *.exe
+
+# Local IDE configuration and temporary editor files
+/.qtcreator/
+*.tmp.*

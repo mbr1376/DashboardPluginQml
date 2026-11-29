@@ -153,7 +153,10 @@ bool DashboardDataSource::loadCsv(const QString &csv)
     QStringList record;
     QString field;
     bool quoted = false;
-    const QString text = csv;
+    QString text = csv;
+    if (text.startsWith(QChar(0xFEFF)))
+        text.remove(0, 1);
+
     for (qsizetype i = 0; i < text.size(); ++i) {
         const QChar ch = text.at(i);
         if (quoted) {
